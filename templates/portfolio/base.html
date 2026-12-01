@@ -1,0 +1,76 @@
+{% load static %}<!DOCTYPE html>
+<html lang="tet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% if site_profile %}{{ site_profile.full_name }}{% else %}Portofóliu Pessoál{% endif %}{% endblock %} | Portofóliu</title>
+  <meta name="description" content="{% if site_profile %}{{ site_profile.short_intro }}{% else %}Website portofóliu pessoál{% endif %}">
+  <meta name="theme-color" content="#9d174d">
+  <meta name="google" content="notranslate">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAEklEQVR42mNgGAWjYBSMAggAAAQQAAGvRYgsAAAAAElFTkSuQmCC">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+<div id="preloader"><div class="mark">{% if site_profile %}{{ site_profile.initials }}{% else %}PP{% endif %}</div><div class="bar"><span></span></div></div>
+
+{% with n=request.resolver_match.url_name %}
+<button class="side-toggle" id="sideToggle" type="button" aria-label="Habai menu"><i class="bi bi-list"></i></button>
+<aside class="pp-side" id="ppSide">
+  <a class="pp-who" href="{% url 'inisiu' %}">
+    <img class="pp-avatar" src="{% if site_profile %}{{ site_profile.photo_url }}{% else %}{% static 'images/profile.jpg' %}{% endif %}" alt="Fotografia perfil">
+    <strong>{% if site_profile %}{{ site_profile.full_name|truncatechars:30 }}{% else %}Portofóliu Pessoál{% endif %}</strong>
+    <small>{% if site_profile %}{{ site_profile.title|truncatechars:44 }}{% else %}Website pessoál{% endif %}</small>
+  </a>
+  <nav class="pp-menu">
+      <a href="{% url 'inisiu' %}" class="{% if n == 'inisiu' %}active{% endif %}"><i class="bi bi-house-door"></i>Home</a>
+      <a href="{% url 'kona_ba_hau' %}" class="{% if n == 'kona_ba_hau' %}active{% endif %}"><i class="bi bi-person"></i>About Me</a>
+      <a href="{% url 'edukasaun' %}" class="{% if n == 'edukasaun' %}active{% endif %}"><i class="bi bi-mortarboard"></i>Education</a>
+      <a href="{% url 'abilidade' %}" class="{% if n == 'abilidade' %}active{% endif %}"><i class="bi bi-lightning-charge"></i>Skills</a>
+      <a href="{% url 'projetu' %}" class="{% if n == 'projetu' %}active{% endif %}"><i class="bi bi-kanban"></i>Projects</a>
+      <a href="{% url 'esperiensia' %}" class="{% if n == 'esperiensia' %}active{% endif %}"><i class="bi bi-briefcase"></i>Experience</a>
+      <a href="{% url 'sertifikadu' %}" class="{% if n == 'sertifikadu' %}active{% endif %}"><i class="bi bi-award"></i>Certificates</a>
+      <a href="{% url 'kontaktu' %}" class="{% if n == 'kontaktu' %}active{% endif %}"><i class="bi bi-chat-dots"></i>Contact</a>
+  </nav>
+  <div class="pp-foot"><div class="hero-social" style="margin:0;justify-content:center">{% include 'portfolio/_social.html' %}</div></div>
+</aside>
+<div class="pp-backdrop" id="ppBackdrop"></div>
+{% endwith %}
+<div class="pp-wrap">
+
+<main class="container-xl py-4 py-lg-5 page-enter">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm flash-msg d-flex align-items-center" role="alert">
+    <i class="bi bi-{% if message.tags == 'error' %}x-octagon-fill{% else %}check-circle-fill{% endif %} me-2 fs-5"></i><div>{{ message }}</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Taka"></button>
+  </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="app-footer">
+  <div class="container py-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+    <div class="text-center text-md-start">
+      <strong>{% if site_profile %}{{ site_profile.full_name }}{% else %}Portofóliu Pessoál{% endif %}</strong>
+      <div class="footer-nav mt-1">
+        <a href="{% url 'kona_ba_hau' %}">About</a><a href="{% url 'projetu' %}">Projects</a><a href="{% url 'abilidade' %}">Skills</a><a href="{% url 'kontaktu' %}">Contact</a>
+        {% if user.is_authenticated %}<a href="{% url 'painel_index' %}"><i class="bi bi-speedometer2 me-1"></i>Painel</a>{% else %}<a href="{% url 'painel_login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Login Admin</a>{% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-column align-items-center align-items-md-end gap-2">
+      <div class="hero-social" style="margin:0">{% include 'portfolio/_social.html' %}</div>
+      <div class="small opacity-75">&copy; {% now "Y" %} {% if site_profile %}{{ site_profile.full_name }}{% else %}Portofóliu{% endif %} &middot; Django &amp; MySQL</div>
+    </div>
+  </div>
+</footer>
+</div>
+<button id="toTop" aria-label="Ba leten"><i class="bi bi-arrow-up"></i></button>
+
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

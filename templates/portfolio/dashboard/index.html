@@ -1,0 +1,30 @@
+{% extends 'portfolio/dashboard/base_dashboard.html' %}
+{% block content %}
+<div class="row g-4 mb-4">
+  {% for label, count, icon, url in stats %}
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url url %}" class="stat-card">
+      <span class="stat-icon"><i class="bi {{ icon }}"></i></span>
+      <div><div class="stat-label">{{ label }}</div><div class="stat-value">{{ count }}</div></div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+<div class="panel">
+  <div class="panel-head"><h2>Mensajen ikus</h2><a href="{% url 'painel_mensajen' %}" class="small">Haree hotu</a></div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Naran</th><th>Assuntu</th><th>Data</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for m in latest_messages %}
+        <tr class="{% if not m.is_read %}fw-semibold{% endif %}">
+          <td>{{ m.visitor_name }}</td><td>{{ m.subject|truncatechars:40 }}</td><td>{{ m.sent_at|date:"d/m/Y H:i" }}</td>
+          <td>{% if m.is_read %}<span class="badge text-bg-secondary">Ona lee</span>{% else %}<span class="badge text-bg-primary">Foun</span>{% endif %}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'painel_mensajen_detallu' m.pk %}">Lee</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Seidauk iha mensajen husi visitante.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

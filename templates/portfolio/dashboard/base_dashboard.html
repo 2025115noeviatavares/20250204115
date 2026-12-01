@@ -1,0 +1,62 @@
+{% load static %}<!DOCTYPE html>
+<html lang="tet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title|default:"Painel" }} | Painel Administrasaun</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+</head>
+<body>
+{% with name=request.resolver_match.url_name %}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><i class="bi bi-grid-1x2-fill"></i> Painel Admin</div>
+  <nav class="sidebar-nav">
+    <a href="{% url 'painel_index' %}" class="{% if name == 'painel_index' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Painel Prinsipál</a>
+    <a href="{% url 'painel_perfil' %}" class="{% if 'perfil' in name %}active{% endif %}"><i class="bi bi-person-badge"></i> Perfil</a>
+    <a href="{% url 'painel_edukasaun' %}" class="{% if 'edukasaun' in name %}active{% endif %}"><i class="bi bi-mortarboard"></i> Edukasaun</a>
+    <a href="{% url 'painel_servisu' %}" class="{% if 'servisu' in name %}active{% endif %}"><i class="bi bi-grid-1x2"></i> Servisu</a>
+    <a href="{% url 'painel_abilidade' %}" class="{% if 'abilidade' in name %}active{% endif %}"><i class="bi bi-lightning-charge"></i> Abilidade</a>
+    <a href="{% url 'painel_projetu' %}" class="{% if 'projetu' in name %}active{% endif %}"><i class="bi bi-kanban"></i> Projetu</a>
+    <a href="{% url 'painel_sertifikadu' %}" class="{% if 'sertifikadu' in name %}active{% endif %}"><i class="bi bi-award"></i> Sertifikadu</a>
+    <a href="{% url 'painel_esperiensia' %}" class="{% if 'esperiensia' in name %}active{% endif %}"><i class="bi bi-briefcase"></i> Esperiénsia</a>
+    <a href="{% url 'painel_mensajen' %}" class="{% if 'mensajen' in name %}active{% endif %}"><i class="bi bi-envelope"></i> Mensajen{% if unread_count %}<span class="badge rounded-pill bg-primary ms-auto">{{ unread_count }}</span>{% endif %}</a>
+    <hr>
+    <a href="{% url 'inisiu' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Haree Website</a>
+  </nav>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="content-wrap">
+  <header class="topbar">
+    <button class="btn btn-outline-secondary d-lg-none" id="sidebarToggle" type="button" aria-label="Habai menu"><i class="bi bi-list fs-5"></i></button>
+    <h1 class="topbar-title">{{ page_title|default:"Painel" }}</h1>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <span class="text-muted d-none d-md-inline"><i class="bi bi-person-circle me-1"></i>{{ request.user.get_username }}</span>
+      <form method="post" action="{% url 'painel_logout' %}">{% csrf_token %}
+        <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Sai</button>
+      </form>
+    </div>
+  </header>
+  <main class="content">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Taka"></button>
+    </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script>
+  const sb = document.getElementById('sidebar'), bd = document.getElementById('sidebarBackdrop');
+  const tg = document.getElementById('sidebarToggle');
+  function toggleSb(){ sb.classList.toggle('open'); bd.classList.toggle('show'); }
+  if (tg) { tg.addEventListener('click', toggleSb); bd.addEventListener('click', toggleSb); }
+</script>
+</body>
+</html>
